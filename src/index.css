@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Snowfall Fantasy';
+  src: url('/fonts/snowfall-fantasy/XxxSnowfallFantasy-nvxBJ.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-ui: 'Oswald', sans-serif;
+    --font-stats: 'Fredoka', sans-serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    background-color: #faf7ee;
+    color: #0e0d0b;
+    font-family: var(--font-body);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-snowfall {
+  font-family: 'Snowfall Fantasy', var(--font-display), Georgia, serif;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-stats {
+  font-family: var(--font-stats);
+}
+
+.font-callout {
+  font-family: 'Courier Prime', 'Courier New', Georgia, serif;
+}
+
+.font-slab {
+  font-family: 'Roboto Slab', Georgia, serif;
+}
+
+.font-script {
+  font-family: 'Caveat', cursive;
+}
+
+/* Frosted glass header backdrop matching Frame 1.png */
+.glass-header-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 250, 236, 0.56) 0%,
+    rgba(255, 252, 244, 0.46) 50%,
+    rgba(255, 250, 236, 0.56) 100%
+  );
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 30px rgba(72, 42, 8, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(205, 178, 120, 0.28);
+}
+
+/* Frosted glass stats card — lighter transparency & refined glow */
+.glass-stats-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 253, 247, 0.28) 0%,
+    rgba(252, 246, 228, 0.14) 55%,
+    rgba(255, 251, 240, 0.22) 100%
+  );
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 10px 28px rgba(48, 24, 6, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(205, 178, 120, 0.18);
+}
+
+/* Soft realistic drop shadow for white "Sweet Surrender." over golden nut butter */
+.surrender-shadow {
+  text-shadow:
+    0 8px 24px rgba(42, 18, 4, 0.36),
+    0 2px 6px rgba(42, 18, 4, 0.22);
+}
+
+.sweet-shadow {
+  text-shadow:
+    0 6px 20px rgba(42, 18, 4, 0.32),
+    0 2px 5px rgba(42, 18, 4, 0.20);
+}
+
+/* Hamburger menu card inspired by the reference video */
+.hamburger-menu-panel {
+  background: linear-gradient(
+    160deg,
+    rgba(24, 16, 12, 0.95) 0%,
+    rgba(36, 18, 12, 0.96) 60%,
+    rgba(20, 12, 9, 0.97) 100%
+  );
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(242, 200, 118, 0.22);
+  box-shadow:
+    0 28px 60px rgba(18, 8, 2, 0.38),
+    0 4px 16px rgba(18, 8, 2, 0.24),
+    inset 0 1px 0 rgba(255, 232, 186, 0.14);
+}
+
+/* Curved frosted glass About Us card matching ./references/Frame 2.png */
+.about-glass-card {
+  background: radial-gradient(
+    ellipse 88% 82% at 50% 48%,
+    rgba(255, 253, 245, 0.84) 0%,
+    rgba(255, 250, 236, 0.72) 55%,
+    rgba(250, 240, 214, 0.66) 100%
+  );
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 7px solid #712625;
+  border-radius: 36% 36% 18% 18% / 44% 44% 26% 26%;
+  box-shadow:
+    0 24px 55px rgba(72, 24, 12, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 12px rgba(180, 126, 48, 0.12);
+}
+
+@media (max-width: 640px) {
+  .about-glass-card {
+    border-width: 5px;
+    border-radius: 26% 26% 16% 16% / 28% 28% 18% 18%;
+  }
+}
+
