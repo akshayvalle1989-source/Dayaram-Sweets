@@ -188,44 +188,43 @@ export default function Header({ revealed, transparent = false, onNavigate }) {
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-40 px-[5.5%] pt-[2.1vh] sm:pt-[2.8vh] pointer-events-none will-change-transform"
     >
-      <div className="relative mx-auto max-w-[1680px]">
+      <div className="relative mx-auto max-w-[540px] sm:max-w-[700px] lg:max-w-[840px]">
         {/* Frosted glass backdrop frame on Frame 1; transparent past Frame 1 so animations are unobstructed */}
         <div
-          className={`pointer-events-auto relative flex items-center justify-between h-[56px] sm:h-[68px] lg:h-[78px] rounded-full pr-2 sm:pr-4 transition-all duration-300 ${
-            transparent
-              ? 'bg-transparent border border-transparent shadow-none'
-              : 'glass-header-bar'
-          }`}
+          className={`pointer-events-auto relative flex items-center justify-between h-[52px] sm:h-[62px] lg:h-[70px] rounded-full pl-2.5 sm:pl-3.5 lg:pl-4 pr-2 sm:pr-4 transition-all duration-300 ${transparent
+            ? 'bg-transparent border border-transparent shadow-none'
+            : 'glass-header-bar'
+            }`}
         >
-          {/* Left: Red HOME pill button */}
+          {/* Left: Burgundy elliptical HOME button matching Dayaram logo shape */}
           <button
             type="button"
             onClick={() => handleItemClick('home')}
-            className="flex-shrink-0 whitespace-nowrap h-full px-5 sm:px-11 lg:px-14 rounded-full bg-gradient-to-b from-[#C70000] via-[#B40000] to-[#910000] text-white font-ui font-semibold text-base sm:text-xl lg:text-[24px] tracking-[0.06em] uppercase shadow-[0_6px_18px_rgba(160,0,0,0.34),inset_0_1px_1px_rgba(255,210,210,0.38)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+            className="flex-shrink-0 inline-flex items-center justify-center whitespace-nowrap w-[94px] h-[32px] sm:w-[136px] sm:h-[42px] lg:w-[162px] lg:h-[48px] rounded-[50%] bg-[radial-gradient(ellipse_at_38%_28%,#A62447_0%,#821532_52%,#5D0D22_88%,#3F0716_100%)] border border-[#4B0A1B]/90 text-white font-snowfall font-normal text-[15px] sm:text-[19px] lg:text-[22px] leading-none tracking-[0.06em] uppercase shadow-[0_4px_12px_rgba(130,21,50,0.34),inset_0_1px_1px_rgba(255,220,230,0.42)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
           >
             HOME
           </button>
 
-          {/* Center: 3-line Crimson Hamburger Button */}
+          {/* Center: 3-line Burgundy Hamburger Button */}
           <button
             type="button"
             onClick={handleToggle}
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center w-12 h-12 rounded-full hover:bg-[#B80000]/10 transition-colors cursor-pointer group"
+            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center w-12 h-12 rounded-full hover:bg-[#821532]/10 transition-colors cursor-pointer group"
           >
             <span className="flex flex-col justify-between w-8 sm:w-10 h-[20px]">
               <span
                 ref={lineTopRef}
-                className="block w-full h-[3.5px] rounded-full bg-[#B40000] origin-center"
+                className="block w-full h-[3.5px] rounded-full bg-[#821532] origin-center"
               />
               <span
                 ref={lineMidRef}
-                className="block w-full h-[3.5px] rounded-full bg-[#B40000] origin-center"
+                className="block w-full h-[3.5px] rounded-full bg-[#821532] origin-center"
               />
               <span
                 ref={lineBotRef}
-                className="block w-full h-[3.5px] rounded-full bg-[#B40000] origin-center"
+                className="block w-full h-[3.5px] rounded-full bg-[#821532] origin-center"
               />
             </span>
           </button>
@@ -282,7 +281,7 @@ export default function Header({ revealed, transparent = false, onNavigate }) {
             ref={ctaRef}
             type="button"
             onClick={() => handleItemClick('order')}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C80000] to-[#9E0000] hover:from-[#DC0A0A] hover:to-[#B40000] text-white font-ui text-xs sm:text-sm tracking-[0.16em] uppercase py-3 shadow-[0_6px_20px_rgba(184,0,0,0.4)] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#9E2042] to-[#680F27] hover:from-[#B3284E] hover:to-[#821532] text-white font-ui text-xs sm:text-sm tracking-[0.16em] uppercase py-3 shadow-[0_6px_20px_rgba(130,21,50,0.4)] transition-all cursor-pointer"
           >
             <span>Order Fresh Sweets</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import StatsCard from './StatsCard'
+import HeroDustCanvas from './HeroDustCanvas'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -11,10 +12,10 @@ const SWEET_TILES = [
     code: '01',
     title: 'Kesar Jalebi',
     category: 'Pure Ghee',
-    src: '/assets/gallery-jalebi.png',
-    darkCard: true,
+    src: '/assets/tile-jalebi-silk.jpg',
+    darkCard: false,
     transparentCutout: false,
-    objectPos: 'center 42%',
+    objectPos: 'center center',
   },
   {
     id: 'gulab-jamun',
@@ -31,8 +32,8 @@ const SWEET_TILES = [
     code: '03',
     title: 'Kaju Katli',
     category: 'Silver Varq',
-    src: '/assets/gallery-kajukatli.png',
-    darkCard: false,
+    src: '/assets/tile-kajukatli-burgundy.jpg',
+    darkCard: true,
     transparentCutout: false,
     objectPos: 'center center',
   },
@@ -55,6 +56,26 @@ const SWEET_TILES = [
     darkCard: false,
     transparentCutout: true,
     cropBottomTriangle: true,
+  },
+  {
+    id: 'kalakand',
+    code: '06',
+    title: 'Kalakand',
+    category: 'Rich Milk Fudge',
+    src: '/assets/tile-kalakand.jpg',
+    darkCard: true,
+    transparentCutout: false,
+    objectPos: 'center center',
+  },
+  {
+    id: 'gift-hamper',
+    code: '07',
+    title: 'Royal Gift Box',
+    category: 'Festive Hamper',
+    src: '/assets/tile-gift-hamper.jpg',
+    darkCard: false,
+    transparentCutout: false,
+    objectPos: 'center center',
   },
 ]
 
@@ -96,6 +117,9 @@ export default function HeroSection({ revealed, statsActive }) {
     phase: 0,
     phaseOffset: 0,
     hovered: false,
+    hoveredTileIdx: -1,
+    stageHover: 0,
+    tileHoverValues: Array(TILE_COUNT).fill(0),
     pointerX: 0,
     pointerY: 0,
     smoothPX: 0,
@@ -181,7 +205,7 @@ export default function HeroSection({ revealed, statsActive }) {
 
   // Infinite-loop 3D Z-space / perspective drift for the sweet showcase tiles
   useEffect(() => {
-    const updateTiles = (_time, deltaMs) => {
+    const updateTiles = (time, deltaMs) => {
       const state = loopStateRef.current
       const dt = Math.min((deltaMs || 16.67) / 1000, 0.05)
 
@@ -190,10 +214,11 @@ export default function HeroSection({ revealed, statsActive }) {
 
       state.smoothPX += (state.pointerX - state.smoothPX) * Math.min(1, dt * 6)
       state.smoothPY += (state.pointerY - state.smoothPY) * Math.min(1, dt * 6)
+      state.stageHover += ((state.hovered ? 1 : 0) - state.stageHover) * Math.min(1, dt * 7)
 
       if (tileStageRef.current) {
-        const tiltY = state.smoothPX * 3.8
-        const tiltX = -state.smoothPY * 2.5
+        const tiltY = state.smoothPX * (3.8 + state.stageHover * 2.4)
+        const tiltX = -state.smoothPY * (2.5 + state.stageHover * 1.8)
         tileStageRef.current.style.transform = `rotateX(${tiltX.toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`
       }
 
@@ -206,23 +231,29 @@ export default function HeroSection({ revealed, statsActive }) {
         const el = tileRefs.current[i]
         if (!el) continue
 
+        const targetTileHover = state.hoveredTileIdx === i ? 1 : 0
+        state.tileHoverValues[i] += (targetTileHover - state.tileHoverValues[i]) * Math.min(1, dt * 9)
+        const h = state.tileHoverValues[i]
+
         const p = wrapPhase(totalPhase - i / TILE_COUNT)
         const angle = p * Math.PI * 2
         const frontness = (Math.cos(angle) + 1) * 0.5
 
-        const x = Math.sin(angle) * spreadX
-        const y = (1 - frontness) * 9
-        const z = (Math.cos(angle) - 1) * depthZ + 64
-        const scale = 0.65 + 0.36 * Math.pow(frontness, 0.92)
-        const rotY = -Math.sin(angle) * 10.5
+        const hoverSway = Math.sin(time * 2.4 + i * 1.1) * 3.0 * state.stageHover * (0.4 + 0.6 * frontness)
+        const x = Math.sin(angle) * spreadX + state.smoothPX * 4.5 * h
+        const y = (1 - frontness) * 9 - 10 * h + hoverSway
+        const z = (Math.cos(angle) - 1) * depthZ + 64 + 28 * h
+        const scale = 0.65 + 0.36 * Math.pow(frontness, 0.92) + 0.045 * h
+        const rotX = -state.smoothPY * 4.2 * h
+        const rotY = -Math.sin(angle) * 10.5 + state.smoothPX * 4.8 * h
 
         const opacity =
           smoothstep(-0.92, -0.32, Math.cos(angle)) *
           (0.28 + 0.72 * Math.pow(frontness, 0.45))
-        const blurPx = (1 - smoothstep(0.46, 0.92, frontness)) * 2.0
-        const zIndex = Math.round(100 + Math.cos(angle) * 60)
+        const blurPx = (1 - smoothstep(0.46, 0.92, frontness)) * 2.0 * (1 - h)
+        const zIndex = Math.round(100 + Math.cos(angle) * 60 + h * 40)
 
-        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`
         el.style.opacity = opacity.toFixed(3)
         el.style.zIndex = String(zIndex)
         el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none'
@@ -277,6 +308,7 @@ export default function HeroSection({ revealed, statsActive }) {
     loopStateRef.current.pointerX = 0
     loopStateRef.current.pointerY = 0
     loopStateRef.current.hovered = false
+    loopStateRef.current.hoveredTileIdx = -1
   }
 
   const handleTileClick = (idx) => {
@@ -305,6 +337,9 @@ export default function HeroSection({ revealed, statsActive }) {
         style={{ backgroundImage: "url('/assets/hero-frame-bg.jpg')" }}
       />
 
+      {/* Ambient Floating Circle / Dust Motes Effect */}
+      <HeroDustCanvas loopStateRef={loopStateRef} />
+
       {/* Aligned 3-Column Hero Composition Stage */}
       <div className="relative z-10 w-full h-full mx-auto max-w-[1680px] pl-[5.5%] pr-[2.2%] sm:pr-[2.5%] pt-[84px] sm:pt-[102px] pb-6 flex flex-col md:flex-row items-center justify-evenly md:justify-between gap-3 md:gap-4">
         {/* Left: Big White "Sweet" stacked above italic "Surrender." */}
@@ -312,16 +347,16 @@ export default function HeroSection({ revealed, statsActive }) {
           ref={titleParallaxRef}
           className="relative z-25 flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left pointer-events-none select-none will-change-transform"
         >
-          <h1 className="m-0 flex flex-col items-center md:items-start">
+          <h1 className="m-0 flex flex-col items-center">
             <span
               ref={sweetRef}
-              className="block font-snowfall font-normal text-white text-[clamp(3.15rem,6.5vw,6.6rem)] leading-[0.88] tracking-[-0.015em] sweet-shadow will-change-transform"
+              className="block font-snowfall font-normal text-white text-[clamp(5.4rem,11.6vw,12rem)] leading-[0.8] tracking-[-0.015em] sweet-shadow will-change-transform"
             >
               Sweet
             </span>
             <span
               ref={surrenderRef}
-              className="block font-snowfall italic font-normal text-white text-[clamp(3.35rem,7.1vw,7.25rem)] leading-[0.92] tracking-[-0.01em] whitespace-nowrap mt-1 sm:mt-2 surrender-shadow will-change-transform"
+              className="block font-rekalgera italic font-normal text-white text-[clamp(2.35rem,4.8vw,4.9rem)] leading-[0.9] tracking-[-0.01em] whitespace-nowrap mt-0.5 sm:mt-1 surrender-shadow will-change-transform"
             >
               Surrender.
             </span>
@@ -346,6 +381,7 @@ export default function HeroSection({ revealed, statsActive }) {
               }}
               onMouseLeave={() => {
                 loopStateRef.current.hovered = false
+                loopStateRef.current.hoveredTileIdx = -1
               }}
               className="relative w-full h-full flex items-center justify-center pointer-events-auto"
               style={{ transformStyle: 'preserve-3d' }}
@@ -357,14 +393,27 @@ export default function HeroSection({ revealed, statsActive }) {
                     tileRefs.current[idx] = el
                   }}
                   type="button"
+                  onMouseEnter={() => {
+                    loopStateRef.current.hoveredTileIdx = idx
+                  }}
+                  onMouseLeave={() => {
+                    if (loopStateRef.current.hoveredTileIdx === idx) {
+                      loopStateRef.current.hoveredTileIdx = -1
+                    }
+                  }}
                   onClick={() => handleTileClick(idx)}
                   aria-label={`Focus ${tile.title}`}
                   className="group absolute w-[min(44vw,185px)] sm:w-[min(22vw,235px)] lg:w-[min(18.5vw,272px)] aspect-[0.67/1] rounded-[22px] sm:rounded-[24px] overflow-hidden shadow-[0_24px_54px_rgba(32,16,4,0.34),0_4px_12px_rgba(32,16,4,0.18)] ring-1 ring-white/60 cursor-pointer will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   style={{
                     backfaceVisibility: 'hidden',
-                    background: tile.transparentCutout
-                      ? 'radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F7EFE0 66%, #EBDCC3 100%)'
-                      : '#FAF6EE',
+                    backgroundColor: '#ECE9E2',
+                    ...(tile.transparentCutout
+                      ? {
+                          backgroundImage: "url('/assets/tile-silk-bg.jpg')",
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center center',
+                        }
+                      : {}),
                   }}
                 >
                   {tile.transparentCutout ? (
@@ -407,7 +456,7 @@ export default function HeroSection({ revealed, statsActive }) {
                     style={{
                       background: tile.darkCard
                         ? 'linear-gradient(to top, rgba(16, 10, 6, 0.72) 0%, rgba(16, 10, 6, 0) 100%)'
-                        : 'linear-gradient(to top, rgba(250, 245, 236, 0.90) 0%, rgba(250, 245, 236, 0) 100%)',
+                        : 'linear-gradient(to top, rgba(242, 239, 232, 0.86) 0%, rgba(242, 239, 232, 0) 100%)',
                     }}
                   />
 

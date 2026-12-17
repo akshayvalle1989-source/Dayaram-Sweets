@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import DayaramLogo from './DayaramLogo'
 
 const COLUMN_COUNT = 12
 
@@ -29,8 +30,11 @@ export default function OpeningCurtain({ onWipeStart, onComplete }) {
     const urls = [
       '/assets/opening-curtain.jpg',
       '/assets/hero-frame-bg.jpg',
-      '/assets/gallery-jalebi.png',
-      '/assets/gallery-kajukatli.png',
+      '/assets/tile-silk-bg.jpg',
+      '/assets/tile-jalebi-silk.jpg',
+      '/assets/tile-kajukatli-burgundy.jpg',
+      '/assets/tile-kalakand.jpg',
+      '/assets/tile-gift-hamper.jpg',
       '/assets/gulab-jamun-bowl.png',
       '/assets/besan-ladoo-bowl.png',
       '/assets/motichoor-ladoo.png',
@@ -119,24 +123,30 @@ export default function OpeningCurtain({ onWipeStart, onComplete }) {
           ref={(el) => {
             columnsRef.current[index] = el
           }}
-          className="relative h-full overflow-hidden will-change-transform bg-[#B8320A]"
+          className="relative h-full overflow-hidden will-change-transform bg-[#043624]"
           style={{
             width: `${100 / COLUMN_COUNT}%`,
-            boxShadow: 'inset -1px 0 0 rgba(255, 232, 185, 0.22)',
+            boxShadow: 'inset -1px 0 0 rgba(255, 232, 185, 0.14)',
           }}
         >
-          {/* Each slice maps cleanly to its exact horizontal strip of OPENING CURTAIN */}
+          {/* Each slice maps cleanly to its exact horizontal strip of the 4K jalebi curtain + centered Dayaram's logo */}
           <div
-            className="absolute top-0 h-full bg-no-repeat"
+            className="absolute top-0 h-full bg-no-repeat flex items-center justify-center"
             style={{
               width: `${COLUMN_COUNT * 100}%`,
               left: `${-index * 100}%`,
               backgroundImage: "url('/assets/opening-curtain.jpg')",
-              backgroundSize: '100% 100%',
+              backgroundSize: 'cover',
               backgroundPosition: 'center center',
             }}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#3a0900]/35 to-transparent pointer-events-none" />
+          >
+            <DayaramLogo
+              variant="curtain"
+              svgClassName="w-[74vw] sm:w-[48vw] max-w-[820px]"
+              sinceClassName="text-[14px] sm:text-[20px] lg:text-[24px] -mb-[8px]"
+            />
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#011c12]/45 to-transparent pointer-events-none" />
         </div>
       ))}
     </div>

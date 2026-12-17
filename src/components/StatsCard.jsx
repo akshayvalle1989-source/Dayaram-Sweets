@@ -111,12 +111,12 @@ export default function StatsCard({ active }) {
               ref={(el) => {
                 numRefs.current[idx] = el
               }}
-              className="font-stats font-bold text-[19px] sm:text-[24px] lg:text-[29px] tracking-tight text-[#120B06] tabular-nums drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)]"
+              className="font-runtime font-normal text-[21px] sm:text-[26px] lg:text-[31px] tracking-tight text-[#821532] tabular-nums drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]"
             >
               {stat.format(stat.target)}
               {stat.suffix}
             </span>
-            <span className="mt-1 font-stats font-semibold text-[10px] sm:text-[11.5px] lg:text-[12.5px] text-[#1A110A] tracking-tight">
+            <span className="mt-1 font-runtime font-normal text-[11px] sm:text-[12.5px] lg:text-[13.5px] text-[#821532] tracking-tight">
               {stat.label}
             </span>
           </div>
