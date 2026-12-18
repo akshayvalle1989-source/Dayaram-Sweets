@@ -1,17 +1,17 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 
 gsap.registerPlugin(DrawSVGPlugin)
 
 const BOWL_POSITION_CLASS =
-  'absolute z-20 left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center'
+  'absolute z-20 left-1/2 top-[50%] sm:top-[52%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center'
 const BOWL_SIZE_CLASS =
-  'w-[min(60vw,360px)] sm:w-[min(40vw,445px)] lg:w-[min(32vw,490px)] aspect-[660/720]'
+  'w-[min(54vw,245px)] sm:w-[min(40vw,445px)] lg:w-[min(32vw,490px)] aspect-[660/720]'
 
 // Unified 660x720 coordinate system matching the Besan Ladoo bowl frame so every square anchor,
 // crisp rose-pink pointer line, and Snowfall Fantasy text label stays 100% geometrically locked.
-const CALLOUTS = [
+const DESKTOP_CALLOUTS = [
   {
     id: 'crafted',
     ax: 388,
@@ -38,6 +38,35 @@ const CALLOUTS = [
   },
 ]
 
+// Mobile (< 640px) unified 660x720 callouts routed into the generous upper/lower white space
+// around the bowl so every anchor, DrawSVG line, and label stays crisp and unclipped.
+const MOBILE_CALLOUTS = [
+  {
+    id: 'crafted',
+    ax: 388,
+    ay: 274,
+    linePath: 'M 388 274 L 495 -20 L 820 -20',
+    textClass: 'right-[-24%] bottom-[104.5%] text-right',
+    lines: ['Crafted', 'fresh daily'],
+  },
+  {
+    id: 'ingredients',
+    ax: 368,
+    ay: 410,
+    linePath: 'M 368 410 L 470 628 L 820 628',
+    textClass: 'right-[-24%] top-[89%] text-right',
+    lines: ['Real', 'ingredients.', 'No shortcuts'],
+  },
+  {
+    id: 'love',
+    ax: 196,
+    ay: 292,
+    linePath: 'M 196 292 L 105 -20 L -160 -20',
+    textClass: 'left-[-24%] bottom-[104.5%] text-left',
+    lines: ['Made with love', 'and trust in', 'every bite'],
+  },
+]
+
 /**
  * Frame 2 — Craft & Ingredients Section:
  * - Spotless 4K Rosemilk + rose petals + pistachio/almond perimeter background
@@ -51,11 +80,29 @@ export default function CraftSection({
   jamunMorphRef,
   besanMorphRef,
 }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
+  )
   const anchorRefs = useRef([])
   const lineRefs = useRef([])
   const textRefs = useRef([])
   const calloutTlRef = useRef(null)
   const hasRevealedRef = useRef(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e) => {
+      hasRevealedRef.current = false
+      setIsMobile(e.matches)
+    }
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const callouts = isMobile ? MOBILE_CALLOUTS : DESKTOP_CALLOUTS
+  const anchorSize = isMobile ? 42 : 32
+  const strokeWidth = isMobile ? 5.0 : 3.8
 
   useLayoutEffect(() => {
     const anchors = anchorRefs.current.filter(Boolean)
@@ -78,7 +125,7 @@ export default function CraftSection({
     calloutTlRef.current?.kill()
     const tl = gsap.timeline()
 
-    CALLOUTS.forEach((_, idx) => {
+    callouts.forEach((_, idx) => {
       const anchor = anchorRefs.current[idx]
       const line = lineRefs.current[idx]
       const text = textRefs.current[idx]
@@ -87,7 +134,7 @@ export default function CraftSection({
       const t0 = 0.06 + idx * 0.36
       tl.fromTo(
         anchor,
-        { scale: 0.3, opacity: 0 },
+        { scale: 0.3, opacity: 0, transformOrigin: 'center center' },
         { scale: 1, opacity: 1, duration: 0.28, ease: 'back.out(1.8)' },
         t0
       )
@@ -112,7 +159,7 @@ export default function CraftSection({
     })
 
     calloutTlRef.current = tl
-  }, [active])
+  }, [active, isMobile, callouts])
 
   useEffect(() => {
     return () => {
@@ -170,22 +217,22 @@ export default function CraftSection({
               style={{ backfaceVisibility: 'hidden' }}
             />
 
-            {/* Desktop/Tablet Unified SVG Callout Overlay (exact 660x720 match -> zero misalignment) */}
-            <div className="hidden sm:block pointer-events-none select-none">
+            {/* Unified SVG Callout Overlay (exact 660x720 match -> zero misalignment on mobile & desktop) */}
+            <div className="pointer-events-none select-none">
               <svg
                 viewBox="0 0 660 720"
                 fill="none"
                 className="absolute inset-0 z-30 w-full h-full overflow-visible"
               >
-                {CALLOUTS.map((item, idx) => (
-                  <g key={item.id}>
+                {callouts.map((item, idx) => (
+                  <g key={`${isMobile ? 'm' : 'd'}-${item.id}`}>
                     <path
                       ref={(el) => {
                         lineRefs.current[idx] = el
                       }}
                       d={item.linePath}
                       stroke="#E12D6C"
-                      strokeWidth="3.8"
+                      strokeWidth={strokeWidth}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -193,10 +240,10 @@ export default function CraftSection({
                       ref={(el) => {
                         anchorRefs.current[idx] = el
                       }}
-                      x={item.ax - 16}
-                      y={item.ay - 16}
-                      width="32"
-                      height="32"
+                      x={item.ax - anchorSize / 2}
+                      y={item.ay - anchorSize / 2}
+                      width={anchorSize}
+                      height={anchorSize}
                       rx="2"
                       fill="rgba(164, 124, 90, 0.72)"
                       stroke="rgba(246, 224, 198, 0.78)"
@@ -207,13 +254,13 @@ export default function CraftSection({
               </svg>
 
               {/* Crisp Snowfall Fantasy Callout Copy (zero shadow/glow) */}
-              {CALLOUTS.map((item, idx) => (
+              {callouts.map((item, idx) => (
                 <div
-                  key={item.id}
+                  key={`${isMobile ? 'm' : 'd'}-${item.id}`}
                   ref={(el) => {
                     textRefs.current[idx] = el
                   }}
-                  className={`absolute z-30 font-snowfall font-normal text-[#140E0A] text-[clamp(1.2rem,2.05vw,1.95rem)] leading-[1.16] tracking-[-0.01em] whitespace-nowrap will-change-transform ${item.textClass}`}
+                  className={`absolute z-30 font-snowfall font-normal text-[#140E0A] text-[15.5px] min-[400px]:text-[17px] sm:text-[clamp(1.2rem,2.05vw,1.95rem)] leading-[1.12] sm:leading-[1.16] tracking-[-0.01em] whitespace-nowrap will-change-transform ${item.textClass}`}
                 >
                   {item.lines.map((line) => (
                     <div key={line}>{line}</div>
@@ -222,20 +269,6 @@ export default function CraftSection({
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Mobile compact sequential callout stack below the bowl */}
-        <div className="sm:hidden absolute inset-x-4 bottom-[8%] z-30 flex flex-col items-center gap-2 text-center pointer-events-none">
-          {CALLOUTS.map((item) => (
-            <div
-              key={item.id}
-              className={`rounded-full px-4 py-1 bg-white/85 backdrop-blur-sm border border-[#E12D6C]/30 font-snowfall text-sm text-[#140E0A] transition-all duration-500 ${
-                active ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-              }`}
-            >
-              {item.lines.join(' ')}
-            </div>
-          ))}
         </div>
       </div>
     </section>

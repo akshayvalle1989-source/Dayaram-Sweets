@@ -36,8 +36,10 @@ export default function StatsCard({ active }) {
     const card = cardRef.current
     if (!card) return
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
+
     if (!active) {
-      gsap.set(card, { opacity: 0, x: 40 })
+      gsap.set(card, isMobile ? { opacity: 0, x: 0, y: 22 } : { opacity: 0, x: 40, y: 0 })
       gsap.set(rowRefs.current.filter(Boolean), { opacity: 0, y: 18 })
       numRefs.current.forEach((el, idx) => {
         if (el) el.textContent = `0${STATS[idx].suffix}`
@@ -51,6 +53,7 @@ export default function StatsCard({ active }) {
       tl.to(card, {
         opacity: 1,
         x: 0,
+        y: 0,
         duration: 0.72,
         ease: 'power3.out',
       })
@@ -96,27 +99,27 @@ export default function StatsCard({ active }) {
     <aside
       ref={cardRef}
       aria-label="Dayaram's Sweets Milestones"
-      className="glass-stats-panel rounded-2xl sm:rounded-[18px] px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-5 w-[138px] sm:w-[168px] lg:w-[196px] text-center select-none will-change-transform"
+      className="glass-stats-panel rounded-2xl md:rounded-[18px] px-2.5 py-2.5 sm:px-4 sm:py-3 md:px-4 md:py-4 lg:px-5 lg:py-5 w-full max-w-[356px] sm:max-w-[430px] md:w-[168px] lg:w-[196px] text-center select-none will-change-transform"
     >
-      <div className="flex flex-col gap-2.5 sm:gap-3.5 lg:gap-4">
+      <div className="grid grid-cols-3 items-center divide-x divide-[#821532]/15 md:divide-x-0 md:flex md:flex-col md:gap-3.5 lg:gap-4">
         {STATS.map((stat, idx) => (
           <div
             key={stat.label}
             ref={(el) => {
               rowRefs.current[idx] = el
             }}
-            className="flex flex-col items-center leading-none"
+            className="flex flex-col items-center justify-center px-1.5 md:px-0 leading-none"
           >
             <span
               ref={(el) => {
                 numRefs.current[idx] = el
               }}
-              className="font-runtime font-normal text-[21px] sm:text-[26px] lg:text-[31px] tracking-tight text-[#821532] tabular-nums drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]"
+              className="font-runtime font-normal text-[18px] min-[390px]:text-[20px] sm:text-[23px] md:text-[26px] lg:text-[31px] tracking-tight text-[#821532] tabular-nums whitespace-nowrap drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]"
             >
               {stat.format(stat.target)}
               {stat.suffix}
             </span>
-            <span className="mt-1 font-runtime font-normal text-[11px] sm:text-[12.5px] lg:text-[13.5px] text-[#821532] tracking-tight">
+            <span className="mt-1 font-runtime font-normal text-[10px] min-[390px]:text-[10.5px] sm:text-[12px] md:text-[12.5px] lg:text-[13.5px] leading-[1.15] text-[#821532] tracking-tight">
               {stat.label}
             </span>
           </div>

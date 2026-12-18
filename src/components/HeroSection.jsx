@@ -341,7 +341,7 @@ export default function HeroSection({ revealed, statsActive }) {
       <HeroDustCanvas loopStateRef={loopStateRef} />
 
       {/* Aligned 3-Column Hero Composition Stage */}
-      <div className="relative z-10 w-full h-full mx-auto max-w-[1680px] pl-[5.5%] pr-[2.2%] sm:pr-[2.5%] pt-[84px] sm:pt-[102px] pb-6 flex flex-col md:flex-row items-center justify-evenly md:justify-between gap-3 md:gap-4">
+      <div className="relative z-10 w-full h-full mx-auto max-w-[1680px] px-4 sm:px-6 md:pl-[5.5%] md:pr-[2.5%] pt-[82px] sm:pt-[96px] md:pt-[102px] pb-5 md:pb-6 flex flex-col md:flex-row items-center justify-evenly md:justify-between gap-2.5 md:gap-4">
         {/* Left: Big White "Sweet" stacked above italic "Surrender." */}
         <div
           ref={titleParallaxRef}
@@ -489,8 +489,8 @@ export default function HeroSection({ revealed, statsActive }) {
           </div>
         </div>
 
-        {/* Right: Smaller, Lighter-Opacity Frosted Glass Statistics Panel */}
-        <div className="relative z-30 flex-shrink-0 self-end md:self-center">
+        {/* Right (Desktop) / Centered beneath tiles (Mobile): Frosted Glass Statistics Panel */}
+        <div className="relative z-30 flex-shrink-0 w-full md:w-auto flex justify-center md:block self-center">
           <StatsCard active={statsActive} />
         </div>
       </div>
