@@ -115,6 +115,33 @@
     inset 0 -1px 0 rgba(205, 178, 120, 0.18);
 }
 
+@media (max-width: 767px) {
+  .stats-card-mobile {
+    background: linear-gradient(
+      165deg,
+      rgba(255, 251, 242, 0.72) 0%,
+      rgba(253, 246, 230, 0.58) 55%,
+      rgba(255, 249, 238, 0.68) 100%
+    );
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1.25px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 12px 28px rgba(42, 18, 4, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .stats-num-mobile {
+    -webkit-text-stroke: 0.45px currentColor;
+    text-shadow: 0 1px 2px rgba(255, 252, 245, 0.9);
+  }
+
+  .stats-label-mobile {
+    -webkit-text-stroke: 0.2px currentColor;
+    text-shadow: 0 1px 1px rgba(255, 252, 245, 0.85);
+  }
+}
+
 /* Soft realistic drop shadow for white "Sweet Surrender." over golden nut butter */
 .surrender-shadow {
   text-shadow:

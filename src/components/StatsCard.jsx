@@ -99,9 +99,9 @@ export default function StatsCard({ active }) {
     <aside
       ref={cardRef}
       aria-label="Dayaram's Sweets Milestones"
-      className="glass-stats-panel rounded-2xl md:rounded-[18px] px-2.5 py-2.5 sm:px-4 sm:py-3 md:px-4 md:py-4 lg:px-5 lg:py-5 w-full max-w-[356px] sm:max-w-[430px] md:w-[168px] lg:w-[196px] text-center select-none will-change-transform"
+      className="glass-stats-panel stats-card-mobile rounded-2xl md:rounded-[18px] px-2.5 py-2.5 sm:px-4 sm:py-3 md:px-4 md:py-4 lg:px-5 lg:py-5 w-full max-w-[356px] sm:max-w-[430px] md:w-[168px] lg:w-[196px] text-center select-none will-change-transform"
     >
-      <div className="grid grid-cols-3 items-center divide-x divide-[#821532]/15 md:divide-x-0 md:flex md:flex-col md:gap-3.5 lg:gap-4">
+      <div className="grid grid-cols-3 items-center divide-x divide-[#680B23]/20 md:divide-x-0 md:flex md:flex-col md:gap-3.5 lg:gap-4">
         {STATS.map((stat, idx) => (
           <div
             key={stat.label}
@@ -114,12 +114,12 @@ export default function StatsCard({ active }) {
               ref={(el) => {
                 numRefs.current[idx] = el
               }}
-              className="font-runtime font-normal text-[18px] min-[390px]:text-[20px] sm:text-[23px] md:text-[26px] lg:text-[31px] tracking-tight text-[#821532] tabular-nums whitespace-nowrap drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]"
+              className="stats-num-mobile font-runtime font-semibold md:font-normal text-[19px] min-[390px]:text-[21px] sm:text-[24px] md:text-[26px] lg:text-[31px] tracking-tight text-[#680B23] md:text-[#821532] tabular-nums whitespace-nowrap md:drop-shadow-[0_1px_1px_rgba(255,255,255,0.45)]"
             >
               {stat.format(stat.target)}
               {stat.suffix}
             </span>
-            <span className="mt-1 font-runtime font-normal text-[10px] min-[390px]:text-[10.5px] sm:text-[12px] md:text-[12.5px] lg:text-[13.5px] leading-[1.15] text-[#821532] tracking-tight">
+            <span className="stats-label-mobile mt-1 font-runtime font-medium md:font-normal text-[10.5px] min-[390px]:text-[11px] sm:text-[12px] md:text-[12.5px] lg:text-[13.5px] leading-[1.15] text-[#5C0D21] md:text-[#821532] tracking-tight">
               {stat.label}
             </span>
           </div>

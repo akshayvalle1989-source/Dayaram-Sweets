@@ -8,7 +8,7 @@ import Header from './components/Header'
 import HeroSection from './components/HeroSection'
 import JalebiSwirlTransition from './components/JalebiSwirlTransition'
 import AboutSection from './components/AboutSection'
-import CraftSection from './components/CraftSection'
+import CraftSection, { CRAFT_LAYERS } from './components/CraftSection'
 import ArcScrollTransition, {
   ARC_PATH_FULL,
   ARC_PATH_PEAK,
@@ -20,13 +20,13 @@ import BurnScrollTransition, {
 import MenuShowcaseSection from './components/MenuShowcaseSection'
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, ScrollToPlugin)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 export default function App() {
   const [curtainDone, setCurtainDone] = useState(false)
   const [revealStarted, setRevealStarted] = useState(false)
   const [statsActive, setStatsActive] = useState(false)
   const [aboutActive, setAboutActive] = useState(false)
-  const [craftActive, setCraftActive] = useState(false)
   const [menuActive, setMenuActive] = useState(false)
   const [headerTransparent, setHeaderTransparent] = useState(false)
   const [activeDrawer, setActiveDrawer] = useState(null)
@@ -38,6 +38,12 @@ export default function App() {
   const morphBoxRef = useRef(null)
   const jamunMorphRef = useRef(null)
   const besanMorphRef = useRef(null)
+  const craftShadowRef = useRef(null)
+  const dissectStageRef = useRef(null)
+  const craftLayerItemRefs = useRef([])
+  const craftAnchorRefs = useRef([])
+  const craftLineRefs = useRef([])
+  const craftTextRefs = useRef([])
   const menuLayerRef = useRef(null)
   const arcPathRef = useRef(null)
   const burnOverlayRef = useRef(null)
@@ -68,10 +74,13 @@ export default function App() {
     setStatsActive(true)
   }, [])
 
-  // Master scroll timeline:
-  // Phase 1 (0.00 -> 0.315): Frame 1 -> Center-out Jalebi DrawSVG swirl & golden unswirl -> Frame 2 (Craft)
-  // Phase 2 (0.35 -> 0.63):  Frame 2 (Craft) -> Curved Arc scroll reveal -> Frame 3 (Menu Showcase)
-  // Phase 3 (0.70 -> 0.96):  Frame 3 (Menu) -> Osmo Burn Scroll Transition -> Frame 4 (About Us Description, Last)
+  // Master scroll timeline (total stage 515svh -> 415svh travel):
+  // Phase 1 (0.00 -> 0.220): Frame 1 -> Center-out Jalebi DrawSVG swirl & golden unswirl -> Frame 2 (Assembled Bowl)
+  // Frame 2 Beat 1 (0.220 -> 0.315): Scroll 1 -> Dissect Besan Ladoo bowl into 4 vertical layers
+  // Frame 2 Beat 2 (0.315 -> 0.405): Scroll 2 -> Reveal all 3 highlights (anchor + DrawSVG line + text)
+  // Frame 2 Beat 3 (0.410 -> 0.505): Scroll 3 -> Retract highlights & close layers back into the bowl
+  // Phase 2 (0.510 -> 0.695):        Scroll 4 -> Curved Arc scroll reveal -> Frame 3 (Menu Showcase)
+  // Phase 3 (0.735 -> 0.960):        Frame 3 (Menu) -> Osmo Burn Scroll Transition -> Frame 4 (About Us, Last)
   useLayoutEffect(() => {
     const stage = stageRef.current
     const aboutLayer = aboutLayerRef.current
@@ -80,6 +89,15 @@ export default function App() {
     const morphBox = morphBoxRef.current
     const jamunMorph = jamunMorphRef.current
     const besanMorph = besanMorphRef.current
+    const craftShadow = craftShadowRef.current
+    const dissectStage = dissectStageRef.current
+    const layerItems = craftLayerItemRefs.current.filter(Boolean)
+    const calloutIndices = CRAFT_LAYERS.map((layer, idx) => (layer.hasCallout ? idx : -1)).filter(
+      (idx) => idx !== -1
+    )
+    const layerAnchors = craftAnchorRefs.current
+    const layerLines = craftLineRefs.current
+    const layerTexts = craftTextRefs.current
     const menuLayer = menuLayerRef.current
     const arcPath = arcPathRef.current
     const burnOverlay = burnOverlayRef.current
@@ -97,6 +115,12 @@ export default function App() {
       !morphBox ||
       !jamunMorph ||
       !besanMorph ||
+      !craftShadow ||
+      !dissectStage ||
+      layerItems.length < CRAFT_LAYERS.length ||
+      calloutIndices.some(
+        (idx) => !layerAnchors[idx] || !layerLines[idx] || !layerTexts[idx]
+      ) ||
       !menuLayer ||
       !arcPath ||
       !burnOverlay ||
@@ -109,45 +133,81 @@ export default function App() {
       return
     }
 
+    const computeDissectGeometry = () => {
+      const vpH = craftLayer.clientHeight || window.innerHeight || 800
+      const boxW = morphBox.clientWidth || 220
+      const boxH = morphBox.clientHeight || 240
+      const stageW = dissectStage.clientWidth || 122
+      const closedScale = Math.max(1, (boxW * 0.92) / stageW)
+      const closedY = -boxH * 0.07
+
+      const heights = layerItems.map((el) => el.offsetHeight || 90)
+      const sumH = heights.reduce((acc, h) => acc + h, 0)
+      const maxStackH = vpH * (window.innerWidth < 640 ? 0.52 : 0.60)
+      const gap = Math.max(12, Math.min(28, (maxStackH - sumH) / 3))
+      const totalH = sumH + gap * 3
+
+      // Visual order top-to-bottom: garnish (3), top (2), base (1), bowl (0)
+      const yOffsets = []
+      let cursorY = -totalH / 2
+      for (const idx of [3, 2, 1, 0]) {
+        const h = heights[idx]
+        yOffsets[idx] = cursorY + h / 2
+        cursorY += h + gap
+      }
+      return { closedScale, closedY, yOffsets }
+    }
+
     const ctx = gsap.context(() => {
+      const initialGeo = computeDissectGeometry()
+
       gsap.set([jalebiCrust, jalebiBase, jalebiSyrup], { drawSVG: '0% 0%' })
       gsap.set(swirlOverlay, { autoAlpha: 1 })
       gsap.set(craftLayer, { autoAlpha: 0, pointerEvents: 'none' })
       gsap.set(craftBg, { scale: 1.08, opacity: 0.4 })
       gsap.set(morphBox, { y: 42, scale: 0.85, rotateX: 12, rotateY: -18 })
       gsap.set(jamunMorph, { opacity: 0, rotateY: 90 })
-      gsap.set(besanMorph, { opacity: 1, rotateY: 0 })
+      gsap.set(besanMorph, { opacity: 1, scale: 1, rotateY: 0 })
+      gsap.set(craftShadow, { opacity: 1, scale: 1, y: 0 })
+      gsap.set(dissectStage, { opacity: 0, scale: initialGeo.closedScale, y: initialGeo.closedY })
+      gsap.set(layerItems, { y: 0 })
+      calloutIndices.forEach((idx) => {
+        const layer = CRAFT_LAYERS[idx]
+        gsap.set(layerAnchors[idx], { scale: 0.25, opacity: 0, transformOrigin: 'center center' })
+        gsap.set(layerLines[idx], { drawSVG: '0% 0%', opacity: 0 })
+        gsap.set(layerTexts[idx], {
+          opacity: 0,
+          x: layer.side === 'left' ? 12 : -12,
+        })
+      })
       gsap.set(menuLayer, { autoAlpha: 0, pointerEvents: 'none' })
       gsap.set(aboutLayer, { autoAlpha: 0, pointerEvents: 'none' })
       gsap.set(burnOverlay, { autoAlpha: 0 })
       gsap.set(arcPath, { attr: { d: ARC_PATH_START } })
       updateBurnTransitionPaths(0, burnBandRefs, burnClipPath)
 
-      let lastCraftActive = false
       let lastMenuActive = false
       let lastAboutActive = false
       let lastHeaderTransparent = false
       const burnState = { progress: 0 }
+
+      const isMobileViewport = window.innerWidth < 768
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: stage,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.5,
+          scrub: isMobileViewport ? 0.16 : 0.25,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress
-            const nextHeaderTransparent = p >= 0.06
-            const nextCraft = p >= 0.25
-            const nextMenu = p >= 0.56
-            const nextAbout = p >= 0.82
+            const nextHeaderTransparent = p >= 0.04
+            const nextMenu = p >= 0.645
+            const nextAbout = p >= 0.855
             if (nextHeaderTransparent !== lastHeaderTransparent) {
               lastHeaderTransparent = nextHeaderTransparent
               setHeaderTransparent(nextHeaderTransparent)
-            }
-            if (nextCraft !== lastCraftActive) {
-              lastCraftActive = nextCraft
-              setCraftActive(nextCraft)
             }
             if (nextMenu !== lastMenuActive) {
               lastMenuActive = nextMenu
@@ -166,26 +226,26 @@ export default function App() {
       tl.fromTo(
         jalebiStrokes,
         { drawSVG: '0% 0%' },
-        { drawSVG: '0% 100%', duration: 0.155, ease: 'power1.inOut' },
+        { drawSVG: '0% 100%', duration: 0.11, ease: 'power1.inOut' },
         0
       )
-        .set(craftLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.148)
+        .set(craftLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.105)
         .fromTo(
           jalebiStrokes,
           { drawSVG: '0% 100%' },
           {
             drawSVG: '100% 100%',
             immediateRender: false,
-            duration: 0.16,
+            duration: 0.11,
             ease: 'power1.inOut',
           },
-          0.155
+          0.11
         )
-        .set(swirlOverlay, { autoAlpha: 0 }, 0.315)
+        .set(swirlOverlay, { autoAlpha: 0 }, 0.22)
         .to(
           craftBg,
-          { scale: 1, opacity: 1, duration: 0.17, ease: 'power2.out' },
-          0.16
+          { scale: 1, opacity: 1, duration: 0.11, ease: 'power2.out' },
+          0.11
         )
         .to(
           morphBox,
@@ -194,52 +254,189 @@ export default function App() {
             scale: 1,
             rotateX: 0,
             rotateY: 0,
-            duration: 0.18,
+            duration: 0.11,
             ease: 'power3.out',
           },
-          0.16
+          0.11
         )
 
-      // --- Phase 2: Frame 2 (Craft) -> Curved Arc Scroll Reveal -> Frame 3 (Menu Showcase) ---
-      tl.set(menuLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.35)
+      // --- Frame 2 Beat 1 (0.22 -> 0.315): Scroll 1 — Dissect the bowl of ladoos ---
+      tl.to(
+        besanMorph,
+        { opacity: 0, scale: 0.92, duration: 0.024, ease: 'power2.inOut' },
+        0.22
+      )
+        .to(
+          dissectStage,
+          { opacity: 1, duration: 0.022, ease: 'power1.out' },
+          0.22
+        )
+        .fromTo(
+          dissectStage,
+          {
+            scale: () => computeDissectGeometry().closedScale,
+            y: () => computeDissectGeometry().closedY,
+          },
+          {
+            scale: 1,
+            y: 0,
+            immediateRender: false,
+            duration: 0.095,
+            ease: 'power3.out',
+          },
+          0.22
+        )
+        .to(
+          craftShadow,
+          { opacity: 0.35, scale: 0.72, y: 26, duration: 0.095, ease: 'power3.out' },
+          0.22
+        )
+
+      layerItems.forEach((el, idx) => {
+        tl.to(
+          el,
+          {
+            y: () => computeDissectGeometry().yOffsets[idx],
+            duration: 0.095,
+            ease: 'power3.out',
+          },
+          0.22
+        )
+      })
+
+      // --- Frame 2 Beat 2 (0.315 -> 0.405): Scroll 2 — Give all 3 highlights ---
+      const highlightOrder = [3, 2, 1]
+      highlightOrder.forEach((layerIdx, orderIdx) => {
+        const t0 = 0.315 + orderIdx * 0.022
+        const anchor = layerAnchors[layerIdx]
+        const line = layerLines[layerIdx]
+        const text = layerTexts[layerIdx]
+
+        tl.to(
+          anchor,
+          { scale: 1, opacity: 1, duration: 0.018, ease: 'back.out(1.7)' },
+          t0
+        )
+          .set(line, { opacity: 1 }, t0 + 0.006)
+          .fromTo(
+            line,
+            { drawSVG: '0% 0%' },
+            {
+              drawSVG: '0% 100%',
+              immediateRender: false,
+              duration: 0.024,
+              ease: 'power2.out',
+            },
+            t0 + 0.006
+          )
+          .to(
+            text,
+            { opacity: 1, x: 0, duration: 0.022, ease: 'power3.out' },
+            t0 + 0.015
+          )
+      })
+
+      // --- Frame 2 Beat 3 (0.410 -> 0.505): Scroll 3 — Retract highlights & close the layers ---
+      highlightOrder.forEach((layerIdx, orderIdx) => {
+        const t0 = 0.410 + orderIdx * 0.005
+        const layer = CRAFT_LAYERS[layerIdx]
+        tl.to(
+          layerTexts[layerIdx],
+          {
+            opacity: 0,
+            x: layer.side === 'left' ? 10 : -10,
+            duration: 0.018,
+            ease: 'power2.in',
+          },
+          t0
+        )
+          .to(
+            layerLines[layerIdx],
+            { drawSVG: '0% 0%', duration: 0.020, ease: 'power2.in' },
+            t0 + 0.003
+          )
+          .set(layerLines[layerIdx], { opacity: 0 }, t0 + 0.023)
+          .to(
+            layerAnchors[layerIdx],
+            { scale: 0.25, opacity: 0, duration: 0.016, ease: 'power2.in' },
+            t0 + 0.006
+          )
+      })
+
+      layerItems.forEach((el) => {
+        tl.to(
+          el,
+          { y: 0, duration: 0.075, ease: 'power2.inOut' },
+          0.425
+        )
+      })
+
+      tl.to(
+        dissectStage,
+        {
+          scale: () => computeDissectGeometry().closedScale,
+          y: () => computeDissectGeometry().closedY,
+          duration: 0.075,
+          ease: 'power2.inOut',
+        },
+        0.425
+      )
+        .to(
+          craftShadow,
+          { opacity: 1, scale: 1, y: 0, duration: 0.075, ease: 'power2.inOut' },
+          0.425
+        )
+        .to(
+          dissectStage,
+          { opacity: 0, duration: 0.022, ease: 'power1.inOut' },
+          0.483
+        )
+        .to(
+          besanMorph,
+          { opacity: 1, scale: 1, duration: 0.025, ease: 'power2.out' },
+          0.480
+        )
+
+      // --- Phase 2 (0.510 -> 0.695): Scroll 4 — Curved Arc Scroll Reveal -> Frame 3 (Menu Showcase) ---
+      tl.set(menuLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.51)
         .to(
           arcPath,
           {
             attr: { d: ARC_PATH_PEAK },
-            duration: 0.15,
+            duration: 0.095,
             ease: 'power1.inOut',
           },
-          0.36
+          0.51
         )
         .to(
           arcPath,
           {
             attr: { d: ARC_PATH_FULL },
-            duration: 0.12,
+            duration: 0.09,
             ease: 'power2.out',
           },
-          0.51
+          0.605
         )
 
-      // --- Phase 3: Frame 3 (Menu Showcase) -> Burn Scroll Transition -> Frame 4 (About Us Description, Last) ---
-      tl.set(aboutLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.70)
-        .set(burnOverlay, { autoAlpha: 1 }, 0.70)
+      // --- Phase 3 (0.735 -> 0.960): Frame 3 (Menu Showcase) -> Burn Scroll Transition -> Frame 4 (About Us) ---
+      tl.set(aboutLayer, { autoAlpha: 1, pointerEvents: 'auto' }, 0.735)
+        .set(burnOverlay, { autoAlpha: 1 }, 0.735)
         .fromTo(
           burnState,
           { progress: 0 },
           {
             progress: 1,
-            duration: 0.26,
+            duration: 0.21,
             ease: 'none',
             onUpdate: () => {
               updateBurnTransitionPaths(burnState.progress, burnBandRefs, burnClipPath)
             },
           },
-          0.70
+          0.735
         )
-        .set(menuLayer, { pointerEvents: 'none' }, 0.94)
-        .set(burnOverlay, { autoAlpha: 0 }, 0.965)
-        .to({}, { duration: 0.035 }, 0.965)
+        .set(menuLayer, { pointerEvents: 'none' }, 0.945)
+        .set(burnOverlay, { autoAlpha: 0 }, 0.96)
+        .to({}, { duration: 0.04 }, 0.96)
     }, stageRef)
 
     return () => ctx.revert()
@@ -301,11 +498,11 @@ export default function App() {
         <div
           ref={stageRef}
           data-scroll-stage
-          className="relative w-full h-[465svh]"
+          className="relative w-full h-[460svh] md:h-[515svh] touch-pan-y"
         >
           <div id="home" className="absolute top-0 left-0 w-full h-[100svh] pointer-events-none" />
-          <div id="craft" className="absolute top-[115svh] left-0 w-full h-[100svh] pointer-events-none" />
-          <div id="order" className="absolute top-[245svh] left-0 w-full h-[100svh] pointer-events-none" />
+          <div id="craft" className="absolute top-[84svh] md:top-[95svh] left-0 w-full h-[100svh] pointer-events-none" />
+          <div id="order" className="absolute top-[262svh] md:top-[295svh] left-0 w-full h-[100svh] pointer-events-none" />
           <div id="about" className="absolute bottom-0 left-0 w-full h-[100svh] pointer-events-none" />
 
           <div className="sticky top-0 w-full h-[100svh] overflow-hidden">
@@ -314,14 +511,19 @@ export default function App() {
               <HeroSection revealed={revealStarted} statsActive={statsActive} />
             </div>
 
-            {/* Frame 2: Besan Ladoo + Rosemilk + Callout Markings (unveiled by Jalebi unswirl) */}
+            {/* Frame 2: Besan Ladoo Dissection + Rosemilk + Callout Markings */}
             <div ref={craftLayerRef} className="absolute inset-0 z-[15]">
               <CraftSection
-                active={craftActive}
                 bgRef={craftBgRef}
                 morphBoxRef={morphBoxRef}
                 jamunMorphRef={jamunMorphRef}
                 besanMorphRef={besanMorphRef}
+                shadowRef={craftShadowRef}
+                dissectStageRef={dissectStageRef}
+                layerRefs={craftLayerItemRefs}
+                anchorRefs={craftAnchorRefs}
+                lineRefs={craftLineRefs}
+                textRefs={craftTextRefs}
               />
             </div>
 
